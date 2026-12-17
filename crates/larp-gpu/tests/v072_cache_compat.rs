@@ -96,12 +96,12 @@ fn files(dir: &Path) -> Vec<PathBuf> {
 #[test]
 fn translation_inputs() {
     // build() hashes both the translator and shader_cache.rs itself.
-    // Changed by the port of host ray tracing off (`LARP_RT=off`): the translator's hooks for
-    // it are in hashed files, so translations made by v0.7.2/v0.7.3 are made once again.
+    // Moved by the port of host ray tracing off (`LARP_RT=off`): its translator hooks are in
+    // hashed files. With it on, translations are byte-for-byte as before.
     pin(
         "translator",
         larp_shader::sources().iter().copied().chain([SHADER]),
-        "90bb044ce4b0e47660f7a5c503adaa0df8daf1e1e633cc24402a59963cb223df",
+        "eb737ff6446ed205f16e2b3d9e58d0726c4a55c9104e603c16b9e59cc7fb2bf5",
     );
     // Per-program rules are deliberately excluded from sources().
     let src = repo().join("crates/larp-shader/src/emit");
@@ -146,7 +146,7 @@ fn pipeline_keys() {
                 "fn folder()",
             ),
         ],
-        "094189f202fbbfdb46989bfc2d258dd5c6ed4f1ef308f6432bfe4c5120dbb3f1",
+        "159820eaf15639f4ea4dfe516ba2e0de7b13000b628c250ab2c9b10a16fb04be",
     );
     pin(
         "pipeline keys",
@@ -173,7 +173,7 @@ fn pipeline_keys() {
             section(HOST, "fn build(", "let make = |desc:"),
             section(HOST, "fn code_bytes", "\n#[cfg(test)]"),
         ],
-        "2db24ab6b9c578f2bef43044a744bf9f8885f3d6af634f52947f96402f68a82c",
+        "166e4234f6dee1ad79e7d08bcb762b7b6fb540ba45a82ca0430f1d6720b3ec29",
     );
     // Include the conversion both to and from sampler words, as well as
     // the ordered table and the places appended to the serialized root.
@@ -215,8 +215,8 @@ fn replacement_inputs() {
             ]
         });
     let build = include_str!("../../../apps/larp/build.rs");
-    // Changed by the port of host ray tracing off: `build.rs` also compiles two shadow programs
-    // in their `LARP_SHADOW_RAYS_BLOCKED` form into `rt-off/`. The v0.7.2 files themselves are
+    // Moved by the port of host ray tracing off: `build.rs` also compiles two shadow programs
+    // in their `LARP_SHADOW_RAYS_BLOCKED` form into `rt-off/`. The released files themselves are
     // unchanged (`shipped_replacements`).
     pin(
         "replacement sources and compiler options",
@@ -225,7 +225,7 @@ fn replacement_inputs() {
             section(build, "fn compile(", "fn stage_replacements(").to_owned(),
             section(build, "fn replacements()", "compile_pending(jobs,").to_owned(),
         ]),
-        "3d555cda22da29be349061f1c201cd58ebcec86042788b204b8f1c34d44e6fab",
+        "f66be7a7a215ddba8926b180e8dfa5c3d3fe88c90fef8d5b3c8c8b4c0dda8a66",
     );
 }
 
@@ -287,7 +287,7 @@ fn shipped_replacements() {
             (name, digest)
         })
         .collect();
-    assert_eq!(expected.len(), 182);
+    assert_eq!(expected.len(), 183);
     let mut names = Vec::new();
     for path in files(&dir) {
         let name = path
@@ -310,7 +310,7 @@ fn shipped_replacements() {
             continue;
         }
         // The forms taken only with host ray tracing off (`LARP_RT=off`, `rt-off/`): new
-        // files, never loaded with it on, so not part of the v0.7.2 set.
+        // files, never loaded with it on, so not part of the released set.
         if name.starts_with("rt-off/") {
             continue;
         }
@@ -421,6 +421,7 @@ b2af581eab02508304eabc62a4c6bec7fe66b8edcdeff373d18f0fc84768ebba  693d1d787d4a22
 3110bc3c3d0a6b2a78599f0fd0a476da24417e9f7ddd08ca7890d584210d67e1  693d1d787d4a22eb.compute.views
 d0305be8ead7c4813b31f897ba68a8594c5b0b6cc293130a592129c20d152b22  6d7fe7745ab9c6d8.compute.dxil
 0becc4dda929ecae4474756eab4eb6f1490df9c5512cf67afcd3956db236ac05  6d7fe7745ab9c6d8.compute.views
+d13c5620d3c2fcf21b903e8f0fff7253c2f7dfd8bf0160bf2c9c369579517bc7  6f225b641c5b0708.compute.dxil
 91efa433d6c6d4f8dfdc64f6d43cd6a56503f08f5541b543999d259eb94216af  7c1419b5888b6d38.compute.dxil
 c341207ffe65247deaa85313a78d1cf6e4488c2266a4f272d92c9baf75942cf5  7c649c422f6208e4.pixel.dxil
 61bd3a8fbd572d082781e20b4ed1093b86ae7437498a90fa2b0ea1354e81b639  7ec122fc9eedf367.compute.dxil
